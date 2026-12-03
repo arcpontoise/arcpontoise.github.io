@@ -62,9 +62,8 @@ jobs:
         run: pip install -r requirements.txt
       - name: Génération
         env:
-          # Public address of the site (canonical links, feed, sitemap).
-          # Switch to https://arcpontoise.fr when the domain moves here.
-          SITE_URL: https://arcpontoise.github.io
+          # Public address of the site (canonical links, feed, sitemap)
+          SITE_URL: https://arcpontoise.fr
         run: python scripts/build.py
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
