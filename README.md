@@ -158,20 +158,19 @@ npm ci && npm run lint:css && npm run lint:js && npm run lint:md
   `suivi/stats.js` de ce dépôt. Aucune publicité, aucun autre traceur : voir
   la page des mentions légales.
 
-## Bascule de `arcpontoise.fr`
+## Domaine `arcpontoise.fr`
 
-Le site est d'abord publié sur `https://arcpontoise.github.io/`, à côté du
-WordPress. Les liens du menu commun vers `arcpontoise.fr` y restent sur
-`arcpontoise.github.io` : le gabarit passe `SITE_URL` au menu (attribut
-`site`, voir le README de la charte). Le jour de la bascule (étapes 2 et 3 au même moment : dès que le
-domaine est déclaré, `arcpontoise.github.io` redirige vers `arcpontoise.fr`) :
+Le site est publié par GitHub Pages sous le domaine `arcpontoise.fr`,
+déclaré dans les réglages Pages du dépôt (et vérifié dans les réglages de
+l'organisation) :
 
-1. Remplacer `SITE_URL` par `https://arcpontoise.fr` dans
-   `.github/workflows/deploy.yml`.
-2. Dans les réglages Pages du dépôt, déclarer le domaine `arcpontoise.fr` ;
-   le palmarès passe alors automatiquement à `arcpontoise.fr/palmares/`.
-3. Faire pointer le DNS de `arcpontoise.fr` vers GitHub Pages (enregistrements
-   A et AAAA de l'apex, `www` en CNAME), en gardant les enregistrements de
-   messagerie (MX, SPF, DKIM).
-4. Mettre à jour les liens du menu commun (`menu.yaml` de la charte) qui
-   pointent vers `arcpontoise.github.io/palmares/`.
+- DNS : apex en A et AAAA vers GitHub Pages, `www` en CNAME vers
+  `arcpontoise.github.io` ;
+- `arcpontoise.github.io` et `www.arcpontoise.fr` redirigent vers
+  `https://arcpontoise.fr/` ;
+- le palmarès (dépôt `palmares`) est servi sous `arcpontoise.fr/palmares/` ;
+- `SITE_URL` (`.github/workflows/deploy.yml`) vaut `https://arcpontoise.fr` :
+  liens canoniques et flux des actualités.
+
+L'attribut `site` du menu commun (voir le README de la charte) reste
+disponible pour un aperçu publié sous une autre adresse.
