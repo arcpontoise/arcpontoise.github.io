@@ -1,11 +1,14 @@
 ---
 # Encadrants de la compagnie (page /team/), dans l'ordre d'affichage.
 # presentation : Markdown, une ligne par point.
+# licence : numéro de licence FFTA, facultatif ; lien « Son palmarès » vers sa
+# page du palmarès (à ne renseigner que si cette page existe).
 
 # - nom: Alain MOREAU
 #   presentation: |
 #     Cours débutants et 1ere année compétition adultes.
 - nom: Catherine FRANÇOIS
+  licence: 0897791K
   presentation: |
     Encadre les petits robins débutants.
 - nom: Christian PERONNET
@@ -13,6 +16,7 @@
     Deux participations au championnat de France Beursault.
     Entraîneur de l’équipe jeunes plusieurs fois médaillée en championnat de France dans plusieurs disciplines.
 - nom: Emmanuel THON
+  licence: 0224099L
   presentation: |
     Neuf participations au championnat de France dont une 20eme place en 2005.
     Archer depuis 1985.
@@ -22,6 +26,7 @@
   presentation: |
     Encadre les petits robins et les adultes débutants.
 - nom: Guillaume BARRÉ
+  licence: 0693361D
   presentation: |
     13ème au championnat de France 3D à Marchaux-Chaudefontaine en 2024.
     Vice champion régional 3D 2022 et 2023.
@@ -29,14 +34,17 @@
     Champion départemental 3D 2022, 2023 et 2025.
     Encadre les petits robins débutants.
 - nom: Hervé FERRAND
+  licence: 0783489U
   presentation: |
     Encadre les les adultes confirmés.
 - nom: Julien MOREAU
+  licence: 0835879P
   presentation: |
     Membre de l'équipe poulie DR Honneur.
     Plusieurs fois médaillé départemental en TAE.
     Encadre les adultes confirmés.
 - nom: Laurence FONTAINE
+  licence: 0229164S
   presentation: |
     3ème au championnat de France FITA - 2015 - Querrien
     2ème au championnat de France FITA - 2016 - Cholet
@@ -51,6 +59,7 @@
     Plusieurs fois médaillée au championnat départementaux et régionaux (Salle, Beursault, FITA, Fédéral).
     15 ans en équipe homme division Honneur jusqu'en division excellence.
 - nom: Laurent DUFOURT
+  licence: 0797486H
   presentation: |
     Plusieurs fois médaillé au départemental 3D.
     Vice-Champion régional de tir 3D - 2017 - Écouen.
@@ -70,6 +79,7 @@
 #   presentation: |
 #     Photographe officiel de la compagnie.
 - nom: Sandrine KEERSTOCK
+  licence: 0814478C
   presentation: |
     Plusieurs fois médaillée aux départementaux 3D, Campagne et salle.
     Vice championne régionale 3D 2022.
@@ -91,5 +101,6 @@
     Médaille d’argent des arbitres.
     Médaille GRAND OR de la FFTA.
 - nom: Yolande MAFFRAY
+  licence: 0625683R
   presentation: |
     Membre pendant plusieurs années de l'équipe féminine qui a accédé à la Division nationale 1

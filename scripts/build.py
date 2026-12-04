@@ -7,6 +7,9 @@ Sources :
 - donnees/*.yaml : encadrants, foire aux questions, Roy et bureau, redirections ;
 - static/ : feuille de style et scripts propres au site.
 
+Le site publie aussi recherche.json : l'index de ses pages pour la recherche
+commune aux sites de la compagnie (composant <arc-recherche> de la charte).
+
 La charte graphique (CSS, polices, menu commun) est chargée en direct depuis
 CHARTE_URL ; les galeries photo sont lues en direct depuis GALERIES_URL.
 La mesure d'audience (Matomo) est autorisée sur STATS_URL, la même adresse
@@ -22,6 +25,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import html
+import json
 import os
 import re
 import shutil
@@ -51,6 +55,7 @@ SITE_URL = os.environ.get("SITE_URL", "https://arcpontoise.fr").rstrip("/")
 CHARTE = os.environ.get("CHARTE_URL", "https://charte.arcpontoise.fr").rstrip("/")
 GALERIES = os.environ.get("GALERIES_URL", "https://photos.arcpontoise.fr").rstrip("/")
 STATS = os.environ.get("STATS_URL", "https://stats.arcpontoise.fr").rstrip("/")
+PALMARES = os.environ.get("PALMARES_URL", f"{SITE_URL}/palmares").rstrip("/")
 
 MENU_IDS = {"accueil", "compagnie", "pratiquer", "inscrire", "competitions", "archers", "contact"}
 GABARITS_PAGE = {
@@ -68,6 +73,18 @@ ROLES_BUREAU = ("capitaine", "secretaire", "tresorier", "porte_drapeau")
 CHAMPS_CARTE = {"titre", "latitude", "longitude", "adresse", "texte"}
 CHAMPS_ARTICLE = {"titre", "date", "resume", "image", "galerie", "brouillon"}
 TAILLE_RESUME = 220
+LICENCE = re.compile(r"^\d{7}[A-Z]$")
+# Search index (recherche.json): menu entry of a page -> section shown with results
+RUBRIQUES = {
+    "accueil": "Accueil",
+    "compagnie": "La compagnie",
+    "pratiquer": "Pratiquer",
+    "inscrire": "S'inscrire",
+    "competitions": "Compétitions",
+    "archers": "Espace archers",
+    "contact": "Contact",
+}
+TAILLE_TEXTE_INDEX = 6000
 
 
 class ErreurContenu(ValueError):
@@ -319,6 +336,14 @@ def lire_equipe() -> list[dict]:
             rendre(ligne).removeprefix("<p>").removesuffix("</p>\n") for ligne in lignes
         ]
         membre["ancre"] = slugify(membre["nom"])
+        # Optional FFTA licence number: link to the coach's page of the palmarès
+        licence = membre.get("licence")
+        if licence is not None and not LICENCE.match(str(licence)):
+            raise ErreurContenu(
+                f"donnees/equipe.yaml : licence « {licence} » de {membre['nom']} invalide"
+                " (7 chiffres et une lettre majuscule)"
+            )
+        membre["palmares"] = f"{PALMARES}/archers/{licence}.html" if licence else None
         membre["initiales"] = "".join(mot[0] for mot in membre["nom"].split()[:2]).upper()
     return equipe
 
@@ -436,6 +461,33 @@ def flux_atom(articles: list[Article], maintenant: dt.datetime) -> str:
     )
 
 
+def texte_page(contenu_html: str) -> str:
+    """Plain text of the <main> of a generated page, for the search index."""
+    debut, fin = contenu_html.find("<main"), contenu_html.rfind("</main>")
+    corps = contenu_html[debut:fin] if debut != -1 and fin != -1 else ""
+    corps = re.sub(r"<(script|style|template)\b.*?</\1>", " ", corps, flags=re.S)
+    corps = re.sub(r'<p class="fil">.*?</p>', " ", corps, flags=re.S)
+    corps = re.sub(r'<sup class="footnote-ref">.*?</sup>', " ", corps, flags=re.S)
+    brut = html.unescape(re.sub(r"<[^>]+>", " ", corps))
+    brut = re.sub(r"\s+", " ", brut).strip()
+    # Spaces left by removed tags before a comma, a full stop or a parenthesis
+    brut = re.sub(r" ([,.)])", r"\1", brut)
+    if len(brut) <= TAILLE_TEXTE_INDEX:
+        return brut
+    return brut[:TAILLE_TEXTE_INDEX].rsplit(" ", 1)[0]
+
+
+def index_recherche(entrees: list[dict]) -> str:
+    """recherche.json: the pages of this site for the shared search (charte)."""
+    donnees = {
+        "version": 1,
+        "site": "Site de la compagnie",
+        "adresse": SITE_URL + "/",
+        "pages": entrees,
+    }
+    return json.dumps(donnees, ensure_ascii=False, separators=(",", ":")) + "\n"
+
+
 def plan_xml(urls: list[str]) -> str:
     lignes = "".join(f"<url><loc>{escape(SITE_URL + u)}</loc></url>" for u in urls)
     return (
@@ -480,12 +532,26 @@ def generer() -> int:
         shutil.rmtree(DIST)
     shutil.copytree(STATIC, DIST)
 
-    def page_html(gabarit: str, url: str, **contexte: Any) -> None:
+    index: list[dict] = []
+
+    def page_html(gabarit: str, url: str, **contexte: Any) -> str:
         html = env.get_template(gabarit).render(**commun, url=url, **contexte)
         ecrire(DIST / url.lstrip("/") / "index.html", html)
+        return html
+
+    def indexer(titre: str, url: str, rubrique: str, resume: str, texte: str) -> None:
+        index.append(
+            {
+                "titre": titre,
+                "adresse": SITE_URL + url,
+                "rubrique": rubrique,
+                "resume": resume,
+                "texte": texte,
+            }
+        )
 
     for page in pages:
-        page_html(
+        rendu = page_html(
             f"{page.gabarit}.html.j2",
             page.url,
             page=page,
@@ -497,9 +563,25 @@ def generer() -> int:
             enfants=sous_pages(page, pages),
             faq=faq,
         )
+        texte = texte_page(rendu)
+        indexer(page.titre, page.url, RUBRIQUES[page.menu], page.description or texte[:200], texte)
+
+    # One entry per coach, so that a name leads straight to their card
+    for membre in equipe:
+        presentation = texte_brut(str(membre.get("presentation", "")))
+        indexer(
+            membre["nom"],
+            f"/team/#{membre['ancre']}",
+            "Les encadrants",
+            presentation[:200] or "Encadrant de la compagnie",
+            f"Encadrant entraîneur {presentation}",
+        )
 
     for article in publies:
-        page_html("article.html.j2", article.url, article=article, contenu=rendre(article.corps))
+        rendu = page_html(
+            "article.html.j2", article.url, article=article, contenu=rendre(article.corps)
+        )
+        indexer(article.titre, article.url, "Actualités", article.resume, texte_page(rendu))
         for fichier in article.fichiers:
             shutil.copy2(fichier, DIST / "articles" / article.slug / fichier.name)
 
@@ -514,6 +596,7 @@ def generer() -> int:
     maintenant = dt.datetime.now(dt.UTC).replace(microsecond=0)
     ecrire(DIST / "articles" / "flux.xml", flux_atom(publies, maintenant))
     ecrire(DIST / "sitemap.xml", plan_xml([p.url for p in pages] + [a.url for a in publies]))
+    ecrire(DIST / "recherche.json", index_recherche(index))
     ecrire(DIST / "robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
     brouillons = len(articles) - len(publies)
     print(

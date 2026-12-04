@@ -4,6 +4,8 @@
   « encadrants » gallery of drop (photo description = name, see
   js/arc-galerie.js, <arc-portraits>) and initials until it is there.
   The presentation unfolds on click, without JavaScript (<details>).
+  The palmarès link sits outside <summary> (no link inside a toggle) and
+  is placed under the name by CSS once the card is open.
 #}
 {% block largeur %}{% endblock %}
 {% block scripts %}
@@ -17,6 +19,9 @@
       <span class="portrait" data-nom="{{ membre.nom }}" aria-hidden="true">{{ membre.initiales }}</span>
       <span class="encadrant-nom">{{ membre.nom }}</span>
     </summary>
+    {% if membre.palmares %}
+    <p class="encadrant-palmares"><a href="{{ membre.palmares }}">Son palmarès</a></p>
+    {% endif %}
     {% if membre.points %}
     <ul>
       {% for point in membre.points %}
