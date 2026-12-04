@@ -1030,3 +1030,56 @@ main.accueil {
   margin-bottom: 2rem;
 }
 
+
+/* --- Site map (/plan-du-site/, gabarit plan, js/plan.js) ----------------- */
+
+.plan {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  align-items: start;
+  gap: 1.5rem;
+  margin: 1.5rem 0;
+}
+
+.plan-site {
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.plan-site h2 { margin-top: 0; }
+
+.plan-site h3 {
+  margin: 1.25rem 0 0.4rem;
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--blue-mid);
+}
+
+.plan-liste,
+.plan-liste ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.plan-liste li { margin: 0 0 0.3rem; }
+
+.plan-liste ul { margin-top: 0.3rem; }
+
+.plan-colonnes { columns: 10rem; }
+
+.plan-colonnes li { break-inside: avoid; }
+
+.plan-date {
+  margin-left: 0.4rem;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  color: var(--gray);
+}
+
+.plan-note {
+  margin: 1rem 0 0;
+  font-size: 0.9rem;
+  color: var(--gray);
+}
