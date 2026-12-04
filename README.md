@@ -158,7 +158,8 @@ npm ci && npm run lint:css && npm run lint:js && npm run lint:md
 - **Aucun code serveur** ; le contenu est du Markdown sans HTML brut.
 - **Politique de sécurité du contenu** (balise `meta` de chaque page) : seuls
   ce site, la charte et l'hôte des galeries sont autorisés ; aucun script ni
-  style en ligne.
+  style en ligne. La recherche du bandeau (charte) peut lire les fichiers
+  `recherche.json` de `arcpontoise.fr` et `infos.arcpontoise.fr`.
 - **Composant des galeries** (`static/js/arc-galerie.js`) : construit la
   page avec les fonctions du navigateur, sans jamais interpréter de HTML venu
   des listes JSON.
