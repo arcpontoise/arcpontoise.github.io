@@ -60,7 +60,7 @@ PALMARES = os.environ.get("PALMARES_URL", f"{SITE_URL}/palmares").rstrip("/")
 MENU_IDS = {"accueil", "compagnie", "pratiquer", "inscrire", "competitions", "archers", "contact"}
 GABARITS_PAGE = {
     "page", "accueil", "equipe", "faq", "articles", "galeries",
-    "rubrique", "frise", "roys", "acces",
+    "rubrique", "frise", "roys", "acces", "plan",
 }  # fmt: skip
 DOSSIER_ARTICLE = re.compile(r"^(\d{4}-\d{2}-\d{2})-([a-z0-9][a-z0-9-]*)$")
 SLUG_GALERIE = re.compile(r"^[a-z0-9][a-z0-9-]{0,79}$")
@@ -74,6 +74,7 @@ CHAMPS_CARTE = {"titre", "latitude", "longitude", "adresse", "texte"}
 CHAMPS_ARTICLE = {"titre", "date", "resume", "image", "galerie", "brouillon"}
 TAILLE_RESUME = 220
 LICENCE = re.compile(r"^\d{7}[A-Z]$")
+CHAMPS_ENCADRANT = {"nom", "presentation", "licence"}
 # Search index (recherche.json): menu entry of a page -> section shown with results
 RUBRIQUES = {
     "accueil": "Accueil",
@@ -265,6 +266,46 @@ def sous_pages(page: Page, pages: list[Page]) -> list[Page]:
     return sorted(enfants, key=lambda p: (p.ordre, p.titre))
 
 
+def plan_du_site(pages: list[Page], articles: list[Article]) -> list[dict]:
+    """The pages of this site for the site map: one group per menu entry (order
+    of RUBRIQUES), each a tree built from the URLs; the news page lists every
+    published article."""
+
+    def parent(page: Page) -> str | None:
+        parties = page.url.strip("/").split("/")[:-1]
+        for i in range(len(parties), 0, -1):
+            candidat = "/" + "/".join(parties[:i]) + "/"
+            if candidat in urls:
+                return candidat
+        return None
+
+    def noeud(page: Page) -> dict:
+        enfants = [noeud(p) for p in sorted(fils.get(page.url, []), key=cle)]
+        if page.gabarit == "articles":
+            enfants += [
+                {"titre": a.titre, "url": a.url, "date": a.date, "enfants": []} for a in articles
+            ]
+        return {"titre": page.titre, "url": page.url, "date": None, "enfants": enfants}
+
+    def cle(page: Page) -> tuple[int, int, str]:
+        return (0 if page.url == "/" else 1, page.ordre, page.titre)
+
+    urls = {p.url for p in pages if p.url != "/"}
+    fils: dict[str, list[Page]] = {}
+    racines: dict[str, list[Page]] = {}
+    for page in pages:
+        haut = parent(page) if page.url != "/" else None
+        if haut:
+            fils.setdefault(haut, []).append(page)
+        else:
+            racines.setdefault(page.menu, []).append(page)
+    return [
+        {"titre": titre, "pages": [noeud(p) for p in sorted(racines[menu], key=cle)]}
+        for menu, titre in RUBRIQUES.items()
+        if menu in racines
+    ]
+
+
 def lire_articles() -> list[Article]:
     articles = []
     for dossier in sorted((CONTENU / "articles").iterdir()):
@@ -331,6 +372,12 @@ def lire_equipe() -> list[dict]:
     for membre in equipe:
         if not isinstance(membre, dict) or not str(membre.get("nom", "")).strip():
             raise ErreurContenu("donnees/equipe.yaml : chaque encadrant a un « nom »")
+        inconnus = set(membre) - CHAMPS_ENCADRANT
+        if inconnus:
+            raise ErreurContenu(
+                f"donnees/equipe.yaml : champs inconnus {sorted(inconnus)} pour {membre['nom']}"
+                f" (champs possibles : {', '.join(sorted(CHAMPS_ENCADRANT))})"
+            )
         lignes = str(membre.get("presentation", "")).strip().splitlines()
         membre["points"] = [
             rendre(ligne).removeprefix("<p>").removesuffix("</p>\n") for ligne in lignes
@@ -533,6 +580,7 @@ def generer() -> int:
     shutil.copytree(STATIC, DIST)
 
     index: list[dict] = []
+    plan = plan_du_site(pages, publies)
 
     def page_html(gabarit: str, url: str, **contexte: Any) -> str:
         html = env.get_template(gabarit).render(**commun, url=url, **contexte)
@@ -562,7 +610,11 @@ def generer() -> int:
             roys=roys,
             enfants=sous_pages(page, pages),
             faq=faq,
+            plan=plan,
         )
+        if page.gabarit == "plan":
+            # The site map only repeats the titles of the other pages
+            continue
         texte = texte_page(rendu)
         indexer(page.titre, page.url, RUBRIQUES[page.menu], page.description or texte[:200], texte)
 

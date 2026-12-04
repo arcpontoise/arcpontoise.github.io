@@ -1,0 +1,52 @@
+{% extends "page.html.j2" %}
+{#
+  Site map. The pages of this site are written at build time (plan_du_site
+  in scripts/build.py). The pages of the other sites are read live from
+  their recherche.json by js/plan.js; until then, or without JavaScript, a
+  link to their home page stands in for them.
+#}
+{% block scripts %}
+<script src="/js/plan.js" defer></script>
+{% endblock %}
+{% block apres %}
+<div class="plan">
+  <section class="plan-site">
+    <h2>Site de la compagnie</h2>
+    {% for rubrique in plan %}
+    <h3>{{ rubrique.titre }}</h3>
+    <ul class="plan-liste">
+      {% for noeud in rubrique.pages recursive %}
+      <li>
+        <a href="{{ noeud.url }}">{{ noeud.titre }}</a>
+        {% if noeud.date %}<span class="plan-date">{{ noeud.date | date_fr }}</span>{% endif %}
+        {% if noeud.enfants %}
+        <ul>{{ loop(noeud.enfants) }}</ul>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% endfor %}
+  </section>
+  <section class="plan-site" data-index="https://infos.arcpontoise.fr/recherche.json">
+    <h2>Informations pratiques</h2>
+    <ul class="plan-liste">
+      <li><a href="https://infos.arcpontoise.fr/">Planning, tarifs, calculateur et plaquette</a></li>
+    </ul>
+  </section>
+  <section class="plan-site" data-index="https://arcpontoise.fr/palmares/recherche.json">
+    <h2>Palmarès</h2>
+    <ul class="plan-liste">
+      <li><a href="https://arcpontoise.fr/palmares/">Résultats des archers de la compagnie</a></li>
+    </ul>
+    <p class="plan-note">La fiche de chaque archer est dans
+      <a href="https://arcpontoise.fr/palmares/archers/">l'annuaire des archers</a>.</p>
+  </section>
+  <section class="plan-site">
+    <h2>Espace archers et contact</h2>
+    <ul class="plan-liste">
+      <li><a href="https://drop.arcpontoise.fr/">Espace archers</a></li>
+      <li><a href="https://contact.arcpontoise.fr/">Nous contacter</a></li>
+    </ul>
+  </section>
+</div>
+{% endblock %}

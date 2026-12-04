@@ -130,6 +130,15 @@ La génération écrit `dist/recherche.json`, l'index des pages du site
 résumé et texte. Le composant de recherche de la charte le lit avec ceux
 d'infos et du palmarès.
 
+## Plan du site
+
+La page `/plan-du-site/` (gabarit `plan`, lien en pied de page) liste toutes
+les pages. Celles de ce site sont écrites à la génération, rangées par entrée
+du menu et selon leur adresse, avec toutes les actualités publiées. Celles
+d'infos et du palmarès sont lues en direct dans leur `recherche.json` par
+`static/js/plan.js` ; sans JavaScript, un lien vers leur accueil les remplace.
+Le plan n'est pas repris dans l'index de recherche.
+
 ## Vérifier en local
 
 ```bash
