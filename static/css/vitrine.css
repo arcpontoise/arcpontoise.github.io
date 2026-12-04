@@ -219,6 +219,12 @@ arc-couverture img {
 }
 
 .encadrant {
+  /* Header geometry, also used to place the palmarès link (see below) */
+  --tete-x: 1rem;
+  --tete-y: 1.25rem;
+  --portrait: 7rem;
+
+  position: relative;
   border: 1px solid var(--border);
   border-radius: var(--radius, 6px);
   background: var(--card);
@@ -235,7 +241,7 @@ arc-couverture img {
   flex-direction: column;
   align-items: center;
   gap: 0.75rem;
-  padding: 1.25rem 1rem;
+  padding: var(--tete-y) var(--tete-x);
   cursor: pointer;
   list-style: none;
   text-align: center;
@@ -248,8 +254,8 @@ arc-couverture img {
 .portrait {
   display: grid;
   place-items: center;
-  width: 7rem;
-  height: 7rem;
+  width: var(--portrait, 7rem);
+  height: var(--portrait, 7rem);
   overflow: hidden;
   border-radius: 50%;
   background: var(--blue);
@@ -302,13 +308,17 @@ arc-couverture img {
     gap: 0.6rem;
   }
 
+  .encadrant {
+    --tete-x: 0.5rem;
+    --tete-y: 0.9rem;
+    --portrait: 4.5rem;
+  }
+
   .encadrant-tete {
-    padding: 0.9rem 0.5rem;
+    padding: var(--tete-y) var(--tete-x);
   }
 
   .portrait {
-    width: 4.5rem;
-    height: 4.5rem;
     font-size: 1.4rem;
   }
 
@@ -998,3 +1008,25 @@ main.accueil {
 @keyframes hero-photo {
   to { transform: translateY(30%) scale(1.08); }
 }
+
+/*
+ * Link from a coach's card to their page of the palmarès: outside <summary>
+ * in the HTML, drawn under the name of the opened card. The name moves up
+ * to leave it room; the offsets follow the portrait and header paddings.
+ */
+.encadrant .encadrant-palmares {
+  position: absolute;
+  top: calc(var(--tete-y) + var(--portrait) / 2 + 0.6rem);
+  left: calc(var(--tete-x) + var(--portrait) + 1.25rem);
+  padding: 0;
+  font-weight: 700;
+}
+
+.encadrant:not([open]) .encadrant-palmares {
+  display: none;
+}
+
+.encadrant[open]:has(.encadrant-palmares) .encadrant-nom {
+  margin-bottom: 2rem;
+}
+

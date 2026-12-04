@@ -112,6 +112,9 @@ listes, tableaux, notes de bas de page `[^1]`).
   `static/images/`, par exemple `/images/jeu-arc-allee-tir.webp`), soit
   `galerie` (adresse d'une galerie de drop dont la couverture illustre la
   carte). `image` l'emporte si les deux sont donnés.
+- Encadrants (`donnees/equipe.yaml`) : `nom`, `presentation` (une ligne par
+  point) et, facultatif, `licence` (numéro FFTA) pour le lien « Son
+  palmarès » vers sa page du palmarès, à ne renseigner que si elle existe.
 - Les encadrants, les Roy et le bureau (`roys.yaml`, une entrée par année ou
   par événement) et les questions fréquentes se modifient dans `donnees/`.
 - Portraits des encadrants : galerie `encadrants` de drop, publiée sans être
@@ -119,6 +122,13 @@ listes, tableaux, notes de bas de page `[^1]`).
   dans `donnees/equipe.yaml`. Sans portrait, la page affiche les initiales.
 - Supprimer ou renommer une page impose d'ajouter son ancienne adresse dans
   `donnees/redirections.yaml`.
+
+## Recherche
+
+La génération écrit `dist/recherche.json`, l'index des pages du site
+(pages, actualités, une entrée par encadrant) : titre, adresse, rubrique,
+résumé et texte. Le composant de recherche de la charte le lit avec ceux
+d'infos et du palmarès.
 
 ## Vérifier en local
 
