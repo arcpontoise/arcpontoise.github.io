@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-{# No inline script or style: everything comes from this site, the charte, the galleries host or the audience measurement (Matomo) #}
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' {{ charte }} {{ stats }}; style-src 'self' {{ charte }}; font-src {{ charte }}; img-src 'self' {{ charte }} {{ galeries }} {{ stats }} https://tile.openstreetmap.org; connect-src {{ galeries }} {{ stats }}; base-uri 'none'; form-action 'none'">
+{# No inline script or style: everything comes from this site, the charte, the galleries host or the audience measurement (Matomo); the shared search of the charte reads the recherche.json of arcpontoise.fr (vitrine, palmarès) and infos #}
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' {{ charte }} {{ stats }}; style-src 'self' {{ charte }}; font-src {{ charte }}; img-src 'self' {{ charte }} {{ galeries }} {{ stats }} https://tile.openstreetmap.org; connect-src {{ galeries }} {{ stats }} https://arcpontoise.fr https://infos.arcpontoise.fr; base-uri 'none'; form-action 'none'">
 <title>{% block titre %}{% endblock %} - Compagnie d'archers de Pontoise</title>
 <meta name="description" content="{% block description %}{% endblock %}">
 <link rel="canonical" href="{{ site_url }}{{ url }}">
