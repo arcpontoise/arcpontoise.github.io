@@ -72,7 +72,7 @@ page d'accueil, dans la liste des actualités et dans le flux
 | `date` | oui | Date de publication, identique à celle du nom du dossier |
 | `resume` | non | Résumé des listes et du flux ; à défaut, début du premier paragraphe |
 | `galerie` | non | Adresse d'une galerie publiée dans drop, affichée sous l'article |
-| `image` | non | Illustration en tête d'article, fichier du dossier de l'article |
+| `image` | non | Illustration en tête d'article, fichier du dossier de l'article ; sert aussi de vignette sur la page d'accueil, à la place de la couverture de la galerie |
 | `brouillon` | non | `true` : l'article n'est pas publié |
 
 Le HTML brut n'est pas interprété : tout s'écrit en Markdown (gras, liens,
@@ -152,6 +152,47 @@ python scripts/build.py               # generate dist/
 Le site est alors visible sur <http://localhost:8000/>. La validation refuse
 notamment un en-tête incomplet, une date différente de celle du dossier, un
 fichier lié introuvable ou une redirection vers une page inexistante.
+
+Par défaut, les pages générées chargent la charte (styles, polices et menu
+commun) depuis `https://charte.arcpontoise.fr`, et les liens du menu mènent à
+`https://arcpontoise.fr`. `scripts/build.py` lit ces adresses dans des
+variables d'environnement, à fixer au moment de la génération :
+
+| Variable | Valeur par défaut | Rôle |
+| --- | --- | --- |
+| `SITE_URL` | `https://arcpontoise.fr` | Liens canoniques, flux, plan, attribut `site` du menu |
+| `CHARTE_URL` | `https://charte.arcpontoise.fr` | Charte : CSS, polices, logo, `js/menu.js` |
+| `GALERIES_URL` | `https://photos.arcpontoise.fr` | Hôte des galeries photo |
+| `STATS_URL` | `https://stats.arcpontoise.fr` | Mesure d'audience (Matomo) |
+| `PALMARES_URL` | `$SITE_URL/palmares` | Liens des encadrants vers leur palmarès |
+
+Pour un essai en local, seule la vitrine est à lancer : la charte publiée
+reste utilisée, et le menu qu'elle fournit pointe vers la copie locale
+grâce à l'attribut `site` (qui accepte `http://localhost`) :
+
+```bash
+SITE_URL=http://localhost:8000 PALMARES_URL=https://arcpontoise.fr/palmares \
+  python scripts/build.py
+(cd dist && python3 -m http.server 8000)
+```
+
+Le menu ramène vers la copie locale tous les liens sous `https://arcpontoise.fr`,
+y compris ceux du palmarès (`/palmares/...`), qui ne sont pas servis en local
+et y donnent une erreur 404 ; les liens vers infos, drop et contact restent
+ceux des sites publiés. `PALMARES_URL` garde les liens des encadrants vers le
+palmarès publié.
+
+Pour tester aussi une modification de la charte (menu, styles), servez en
+plus votre copie du dépôt [charte](https://github.com/arcpontoise/charte),
+après y avoir lancé `python scripts/build_menu.py`, et ajoutez
+`CHARTE_URL=http://localhost:8001` à la génération :
+
+```bash
+(cd ../arcpontoise_charte && python3 -m http.server 8001)   # local clone of the charte
+```
+
+Ces adresses sont reprises dans la politique de sécurité du contenu de
+chaque page : une adresse locale y est donc autorisée sans autre réglage.
 
 Contrôles lancés par la CI (job `lint`, obligatoire avant fusion) :
 
