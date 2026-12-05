@@ -12,8 +12,9 @@
   ("Parcours", "/pratiquer/parcours/", "/images/tir-3d-montagne.webp"),
 ] %}
 {#
-  couverture(): the cover of a drop gallery, or a picture of this site when
-  given a path starting with « / » (the component leaves a filled element as is)
+  couverture(): the cover of a drop gallery, or a picture of this site (the
+  image of an article, for instance) when given a path starting with « / »
+  (the component leaves a filled element as is)
 #}
 {% macro couverture(galerie, alt="") -%}
 {% if (galerie or "").startswith("/") -%}
@@ -78,7 +79,7 @@
   <div class="actus">
   {% for article in articles[:3] %}
     <a class="actu" href="{{ article.url }}">
-      {{ couverture(article.galerie) }}
+      {{ couverture(article.url ~ article.image if article.image else article.galerie, "") }}
       <time datetime="{{ article.date.isoformat() }}">{{ article.date | date_fr }}</time>
       <b>{{ article.titre }}</b>
     </a>
