@@ -57,15 +57,19 @@ numéro de licence.
 
 Pour recevoir ce lien, la compagnie doit connaître votre adresse email, ou
 celle d'un parent pour les plus jeunes. Si rien n'arrive après quelques
-minutes (pensez à regarder dans les indésirables), [écrivez-nous](https://contact.arcpontoise.fr/)
+minutes (pensez à regarder dans les indésirables), [écrivez-nous](https://contact.arcpontoise.fr/?sujet=site)
 pour nous la donner.
 
 ## Nous contacter
 
 Le [formulaire de contact](https://contact.arcpontoise.fr/), accessible par le
 bouton « Contact » du bandeau, transmet directement votre message à la
-compagnie : question sur une inscription, demande d'information, suggestion
-pour le site...
+bonne personne. Choisissez d'abord ce qu'il concerne :
+
+- **la compagnie** (inscriptions, cours, concours, vie de la compagnie) : il
+  part au bureau ;
+- **le site internet ou l'espace archers** (page en erreur, information à
+  corriger, connexion, adresse email) : il part directement au webmestre.
 
 ## Et votre vie privée ?
 
@@ -76,5 +80,5 @@ tout moment avec le lien en bas de chaque page. Tous les détails sont dans les
 [mentions légales](/mentions-legales/).
 
 Une page qui s'affiche mal, une information qui manque ou qui n'est plus à
-jour ? Dites-le-nous avec le [formulaire de contact](https://contact.arcpontoise.fr/) :
+jour ? Dites-le-nous avec le [formulaire de contact](https://contact.arcpontoise.fr/?sujet=site) :
 ce nouveau site est le vôtre, et il continuera de s'améliorer. Bonne visite !
