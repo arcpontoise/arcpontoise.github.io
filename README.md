@@ -139,6 +139,15 @@ d'infos et du palmarès sont lues en direct dans leur `recherche.json` par
 `static/js/plan.js` ; sans JavaScript, un lien vers leur accueil les remplace.
 Le plan n'est pas repris dans l'index de recherche.
 
+## Signaler une faille : security.txt
+
+La génération écrit aussi `dist/.well-known/security.txt` (RFC 9116), qui
+indique où signaler une faille de sécurité : le formulaire de contact, sujet
+« site » (webmestre). Sa date d'expiration, obligatoire, est repoussée d'un an
+à chaque génération : un site redéployé au moins une fois par an reste
+valide. Le dossier `.well-known` étant caché, le workflow de déploiement le
+publie avec `include-hidden-files: true`.
+
 ## Vérifier en local
 
 ```bash

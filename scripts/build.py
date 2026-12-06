@@ -8,7 +8,8 @@ Sources :
 - static/ : feuille de style et scripts propres au site.
 
 Le site publie aussi recherche.json : l'index de ses pages pour la recherche
-commune aux sites de la compagnie (composant <arc-recherche> de la charte).
+commune aux sites de la compagnie (composant <arc-recherche> de la charte),
+et .well-known/security.txt (RFC 9116) : où signaler une faille de sécurité.
 
 La charte graphique (CSS, polices, menu commun) est chargée en direct depuis
 CHARTE_URL ; les galeries photo sont lues en direct depuis GALERIES_URL.
@@ -56,6 +57,10 @@ CHARTE = os.environ.get("CHARTE_URL", "https://charte.arcpontoise.fr").rstrip("/
 GALERIES = os.environ.get("GALERIES_URL", "https://photos.arcpontoise.fr").rstrip("/")
 STATS = os.environ.get("STATS_URL", "https://stats.arcpontoise.fr").rstrip("/")
 PALMARES = os.environ.get("PALMARES_URL", f"{SITE_URL}/palmares").rstrip("/")
+
+# Where to report a security issue: the webmaster, through the contact form
+SECURITY_CONTACT = os.environ.get("SECURITY_CONTACT", "https://contact.arcpontoise.fr/?sujet=site")
+SECURITY_TXT_DAYS = 365
 
 MENU_IDS = {"accueil", "compagnie", "pratiquer", "inscrire", "competitions", "archers", "contact"}
 GABARITS_PAGE = {
@@ -650,6 +655,7 @@ def generer() -> int:
     ecrire(DIST / "sitemap.xml", plan_xml([p.url for p in pages] + [a.url for a in publies]))
     ecrire(DIST / "recherche.json", index_recherche(index))
     ecrire(DIST / "robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
+    ecrire(DIST / ".well-known" / "security.txt", security_txt(maintenant))
     brouillons = len(articles) - len(publies)
     print(
         f"Généré : {len(pages)} pages, {len(publies)} articles"
@@ -657,6 +663,18 @@ def generer() -> int:
         + f", {len(redirections)} redirections"
     )
     return 0
+
+
+def security_txt(maintenant: dt.datetime) -> str:
+    """Fichier security.txt (RFC 9116). Sa date d'expiration, obligatoire,
+    est repoussée d'un an à chaque génération du site."""
+    expiration = maintenant + dt.timedelta(days=SECURITY_TXT_DAYS)
+    return (
+        f"Contact: {SECURITY_CONTACT}\n"
+        f"Expires: {expiration.strftime('%Y-%m-%dT%H:%M:%SZ')}\n"
+        "Preferred-Languages: fr, en\n"
+        f"Canonical: {SITE_URL}/.well-known/security.txt\n"
+    )
 
 
 def principal() -> int:
